@@ -50,11 +50,12 @@ export class Renderer {
     }
   }
 
-  drawCell(point: Point, color: string): void {
-    const pixelX = point.x * this.cellSize;
-    const pixelY = point.y * this.cellSize;
-    // Set cell fill style and draw the cell
+  drawCell(point: Point, color: string, padding: number = 1): void {
+    const pixelX = point.x * this.cellSize + padding;
+    const pixelY = point.y * this.cellSize + padding;
+    const size = this.cellSize - padding * 2;
+
     this.ctx.fillStyle = color;
-    this.ctx.fillRect(pixelX, pixelY, this.cellSize, this.cellSize);
+    this.ctx.fillRect(pixelX, pixelY, size, size);
   }
 }
