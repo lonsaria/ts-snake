@@ -2,16 +2,6 @@
 
 A classic Snake game built with **TypeScript** and **Vite**.
 
-## Tech Stack
-
-| Category         | Technology           |
-| ---------------- | -------------------- |
-| Language         | TypeScript ~7.0.2    |
-| Build Tool       | Vite ^8.4.0          |
-| CSS Preprocessor | Sass (sass-embedded) |
-| Linter           | oxlint               |
-| Formatter        | oxfmt                |
-
 ## Project Structure
 
 ```
@@ -60,10 +50,3 @@ npm install
 | `npm run lint:fix`   | Auto-fix lint issues                                                     |
 | `npm run format`     | Check code formatting with oxfmt                                         |
 | `npm run format:fix` | Auto-format code with oxfmt                                              |
-
-## Development Conventions
-
-- **Line width:** 100 characters
-- **Indentation:** 2 spaces
-- **Target:** ES2023
-- **Strict mode:** Enabled (including `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`)
