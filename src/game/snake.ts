@@ -1,0 +1,70 @@
+import type { Point, Direction } from "../types/types";
+
+export class Snake {
+  private body: Point[];
+  private direction: Direction;
+
+  // Конструктор принимает начальную точку, длину и направление змейки.
+  constructor(startPoint: Point, initialLength: number, initialDirection: Direction) {
+    this.direction = initialDirection;
+
+    this.body = [];
+
+    for (let i = 0; i < initialLength; i++) {
+      switch (this.direction) {
+        case "UP":
+          this.body[i] = { x: startPoint.x, y: startPoint.y + i };
+          break;
+        case "DOWN":
+          this.body[i] = { x: startPoint.x, y: startPoint.y - i };
+          break;
+        case "LEFT":
+          this.body[i] = { x: startPoint.x + i, y: startPoint.y };
+          break;
+        case "RIGHT":
+          this.body[i] = { x: startPoint.x - i, y: startPoint.y };
+      }
+    }
+  }
+
+  getHead(): Point {
+    return this.body[0]!;
+  }
+
+  getBody(): readonly Point[] {
+    return [...this.body];
+  }
+
+  changeDirection(newDirection: Direction): void {
+    const oppositeDirections: Record<Direction, Direction> = {
+      UP: "DOWN",
+      DOWN: "UP",
+      LEFT: "RIGHT",
+      RIGHT: "LEFT",
+    };
+
+    if (newDirection !== oppositeDirections[this.direction]) {
+      this.direction = newDirection;
+    }
+  }
+
+  move(shouldGrow: boolean = false): void {
+    const head = this.getHead();
+
+    const deltas: Record<Direction, Point> = {
+      UP: { x: 0, y: -1 },
+      DOWN: { x: 0, y: 1 },
+      LEFT: { x: -1, y: 0 },
+      RIGHT: { x: 1, y: 0 },
+    };
+
+    const delta = deltas[this.direction];
+    const newHead = { x: head.x + delta.x, y: head.y + delta.y };
+
+    this.body.unshift(newHead);
+
+    if (!shouldGrow) {
+      this.body.pop();
+    }
+  }
+}
