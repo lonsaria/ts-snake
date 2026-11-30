@@ -1,0 +1,16 @@
+.site {
+  height: 10lvh;
+}
+
+.site-body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100lvh;
+}s
+
+.site-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
