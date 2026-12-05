@@ -7,6 +7,13 @@ export const OPPOSITE_DIRECTIONS: Readonly<Record<Direction, Direction>> = {
   RIGHT: "LEFT",
 };
 
+const DELTAS: Readonly<Record<Direction, Point>> = {
+  UP: { x: 0, y: -1 },
+  DOWN: { x: 0, y: 1 },
+  LEFT: { x: -1, y: 0 },
+  RIGHT: { x: 1, y: 0 },
+};
+
 export class Snake {
   private body: Point[];
   private direction: Direction;
@@ -38,19 +45,7 @@ export class Snake {
   }
 
   getBody(): readonly Point[] {
-    return [...this.body];
-  }
-
-  teleportTo(point: Point, columns: number, rows: number): void {
-    const head = this.getHead();
-
-    const deltaX = point.x - head.x;
-    const deltaY = point.y - head.y;
-
-    this.body = this.body.map((segment) => ({
-      x: (segment.x + deltaX + columns) % columns,
-      y: (segment.y + deltaY + rows) % rows,
-    }));
+    return this.body;
   }
 
   getDirection(): Direction {
@@ -63,18 +58,13 @@ export class Snake {
     }
   }
 
-  move(shouldGrow: boolean = false): void {
+  move(columns: number, rows: number, shouldGrow: boolean = false): void {
     const head = this.getHead();
-
-    const deltas: Record<Direction, Point> = {
-      UP: { x: 0, y: -1 },
-      DOWN: { x: 0, y: 1 },
-      LEFT: { x: -1, y: 0 },
-      RIGHT: { x: 1, y: 0 },
+    const delta = DELTAS[this.direction];
+    const newHead = {
+      x: (head.x + delta.x + columns) % columns,
+      y: (head.y + delta.y + rows) % rows,
     };
-
-    const delta = deltas[this.direction];
-    const newHead = { x: head.x + delta.x, y: head.y + delta.y };
 
     this.body.unshift(newHead);
 
@@ -85,6 +75,14 @@ export class Snake {
 
   hasCollidedWithSelf(): boolean {
     const head = this.getHead();
-    return this.body.slice(1).some((segment) => segment.x === head.x && segment.y === head.y);
+
+    for (let i = 1; i < this.body.length; i++) {
+      const segment = this.body[i]!;
+      if (segment.x === head.x && segment.y === head.y) {
+        return true;
+      }
+    }
+
+    return false;
   }
 }

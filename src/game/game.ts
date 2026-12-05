@@ -38,6 +38,7 @@ export class Game {
   private directionQueue: Direction[] = [];
 
   private state: GameState = "idle";
+  private dirty = true;
 
   private readonly columns: number;
   private readonly rows: number;
@@ -72,6 +73,7 @@ export class Game {
     this.stop();
 
     this.state = "playing";
+    this.dirty = true;
     this.lastTime = null;
     this.accumulator = 0;
     this.frameId = requestAnimationFrame(this.loop);
@@ -118,7 +120,10 @@ export class Game {
 
     if (this.state !== "playing") return;
 
-    this.render();
+    if (this.dirty) {
+      this.render();
+      this.dirty = false;
+    }
   };
 
   private get isRunning(): boolean {
@@ -205,17 +210,8 @@ export class Game {
     const foodPosition = this.food.getPosition();
     const hasEaten = head.x === foodPosition.x && head.y === foodPosition.y;
 
-    this.snake.move(hasEaten);
-
-    const newHead = this.snake.getHead();
-    this.snake.teleportTo(
-      {
-        x: (newHead.x + this.columns) % this.columns,
-        y: (newHead.y + this.rows) % this.rows,
-      },
-      this.columns,
-      this.rows
-    );
+    this.snake.move(this.columns, this.rows, hasEaten);
+    this.dirty = true;
 
     if (this.snake.hasCollidedWithSelf()) {
       this.endGame("over");
@@ -238,6 +234,7 @@ export class Game {
     this.state = result;
 
     this.render();
+    this.dirty = false;
 
     if (result === "won") {
       this.renderer.drawText("YOU WIN!", "#2d6a4f", 40, -20);

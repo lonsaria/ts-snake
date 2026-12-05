@@ -2,6 +2,7 @@ import type { Point } from "../types";
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
+  private readonly grid: HTMLCanvasElement;
   private readonly cellSize: number;
   private readonly columns: number;
   private readonly rows: number;
@@ -22,6 +23,37 @@ export class Renderer {
 
     if (canvas.width % this.cellSize !== 0 || canvas.height % this.cellSize !== 0) {
       throw new Error("Canvas dimensions must be divisible by cell size");
+    }
+
+    this.grid = document.createElement("canvas");
+    this.grid.width = canvas.width;
+    this.grid.height = canvas.height;
+
+    const gridCtx = this.grid.getContext("2d");
+
+    if (!gridCtx) {
+      throw new Error("Failed to obtain the grid canvas context.");
+    }
+
+    this.drawGridLines(gridCtx);
+  }
+
+  private drawGridLines(ctx: CanvasRenderingContext2D): void {
+    ctx.strokeStyle = "#ccc";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= this.columns; x++) {
+      ctx.beginPath();
+      ctx.moveTo(x * this.cellSize, 0);
+      ctx.lineTo(x * this.cellSize, this.grid.height);
+      ctx.stroke();
+    }
+
+    for (let y = 0; y <= this.rows; y++) {
+      ctx.beginPath();
+      ctx.moveTo(0, y * this.cellSize);
+      ctx.lineTo(this.grid.width, y * this.cellSize);
+      ctx.stroke();
     }
   }
 
@@ -45,22 +77,7 @@ export class Renderer {
   }
 
   drawGrid(): void {
-    this.ctx.strokeStyle = "#ccc";
-    this.ctx.lineWidth = 1;
-
-    for (let x = 0; x <= this.columns; x++) {
-      this.ctx.beginPath();
-      this.ctx.moveTo(x * this.cellSize, 0);
-      this.ctx.lineTo(x * this.cellSize, this.ctx.canvas.height);
-      this.ctx.stroke();
-    }
-
-    for (let y = 0; y <= this.rows; y++) {
-      this.ctx.beginPath();
-      this.ctx.moveTo(0, y * this.cellSize);
-      this.ctx.lineTo(this.ctx.canvas.width, y * this.cellSize);
-      this.ctx.stroke();
-    }
+    this.ctx.drawImage(this.grid, 0, 0);
   }
 
   drawCell(point: Point, color: string, padding: number = 1): void {
