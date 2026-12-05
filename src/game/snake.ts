@@ -50,6 +50,10 @@ export class Snake {
     }));
   }
 
+  getDirection(): Direction {
+    return this.direction;
+  }
+
   changeDirection(newDirection: Direction): void {
     const oppositeDirections: Record<Direction, Direction> = {
       UP: "DOWN",
