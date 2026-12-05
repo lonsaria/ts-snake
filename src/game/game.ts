@@ -4,6 +4,10 @@ import { Food } from "./food";
 
 import type { Direction } from "../types/types";
 
+const INITIAL_SPEED = 150;
+const MIN_SPEED = 50;
+const SPEED_STEP = 5;
+
 export class Game {
   private renderer: Renderer;
   private snake: Snake;
@@ -37,7 +41,7 @@ export class Game {
 
     // Инициализация игрового цикла
     this.frameId = null;
-    this.speed = 150;
+    this.speed = INITIAL_SPEED;
 
     document.addEventListener("keydown", this.handleInput);
   }
@@ -70,10 +74,14 @@ export class Game {
     this.lastTime = timestamp;
 
     this.accumulator += delta;
-    while (this.accumulator >= this.speed) {
+    while (!this.isGameOver && this.accumulator >= this.speed) {
       this.accumulator -= this.speed;
       this.update();
     }
+
+    // После game over update() уже нарисовал финальный кадр с текстом,
+    // поэтому render() здесь затирать его нельзя
+    if (this.isGameOver) return;
 
     this.render();
   };
@@ -90,6 +98,9 @@ export class Game {
     this.isGameOver = false;
     this.isPaused = false;
     this.directionQueue = [];
+
+    // Возвращаем начальную скорость, даже если она менялась по ходу игры
+    this.speed = INITIAL_SPEED;
 
     // Пересоздает змейку
     const center = this.renderer.getCenter();
@@ -175,6 +186,9 @@ export class Game {
     if (head.x === foodPos.x && head.y === foodPos.y) {
       this.snake.move(true);
       this.food.respawn(this.columns, this.rows, this.snake.getBody());
+
+      // Каждый фрукт немного ускоряет игру, но не быстрее MIN_SPEED
+      this.speed = Math.max(MIN_SPEED, this.speed - SPEED_STEP);
     } else {
       this.snake.move(false);
     }
