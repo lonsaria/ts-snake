@@ -75,6 +75,17 @@ export class Renderer {
     this.ctx.fillRect(pixelX, pixelY, size, size);
   }
 
+  drawCircle(point: Point, color: string, padding: number = 1): void {
+    const centerX = point.x * this.cellSize + this.cellSize / 2;
+    const centerY = point.y * this.cellSize + this.cellSize / 2;
+    const radius = (this.cellSize - padding * 2) / 2;
+
+    this.ctx.beginPath();
+    this.ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    this.ctx.fillStyle = color;
+    this.ctx.fill();
+  }
+
   drawText(text: string, color: string, fontSize: number = 30): void {
     this.ctx.font = `${fontSize}px sans-serif`;
     this.ctx.fillStyle = color;

@@ -218,7 +218,7 @@ export class Game {
   private render(): void {
     this.renderer.clear();
     this.renderer.drawGrid();
-    this.renderer.drawCell(this.food.getPosition(), "#e63946");
+    this.renderer.drawCircle(this.food.getPosition(), "#e63946");
 
     this.snake.getBody().forEach((segment, index) => {
       const color = index === 0 ? "#2d6a4f" : "#52b788";
