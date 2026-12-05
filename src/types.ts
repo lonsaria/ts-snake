@@ -3,4 +3,4 @@ export interface Point {
   readonly y: number;
 }
 
-export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
+export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
