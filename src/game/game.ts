@@ -1,9 +1,9 @@
 import { Renderer } from "./renderer";
 import { Snake, OPPOSITE_DIRECTIONS } from "./snake";
 import { Food } from "./food";
+import { InputController } from "./input";
 
-import type { Direction } from "../types";
-import type { Palette } from "./theme";
+import type { Direction, InputIntent, Palette } from "../types";
 
 const INITIAL_TICK_INTERVAL = 150;
 const MIN_TICK_INTERVAL = 50;
@@ -14,17 +14,6 @@ const MAX_STEPS_PER_FRAME = 5;
 
 const MAX_DIRECTION_QUEUE = 2;
 
-const KEY_TO_DIRECTION: Readonly<Record<string, Direction>> = {
-  arrowup: "UP",
-  arrowdown: "DOWN",
-  arrowleft: "LEFT",
-  arrowright: "RIGHT",
-  w: "UP",
-  s: "DOWN",
-  a: "LEFT",
-  d: "RIGHT",
-};
-
 type GameState = "idle" | "playing" | "paused" | "over" | "won";
 
 export class Game {
@@ -33,6 +22,7 @@ export class Game {
   private food: Food;
   private palette: Palette;
 
+  private readonly input: InputController;
   private frameId: number | null;
   private tickInterval: number;
   private lastTime: number | null = null;
@@ -58,7 +48,7 @@ export class Game {
     this.frameId = null;
     this.tickInterval = INITIAL_TICK_INTERVAL;
 
-    document.addEventListener("keydown", this.handleInput);
+    this.input = new InputController(this.handleIntent);
   }
 
   private createSnake(): Snake {
@@ -91,7 +81,7 @@ export class Game {
 
   destroy(): void {
     this.stop();
-    document.removeEventListener("keydown", this.handleInput);
+    this.input.destroy();
   }
 
   applyPalette(palette: Palette): void {
@@ -201,31 +191,27 @@ export class Game {
     this.directionQueue.push(direction);
   }
 
-  handleInput = (event: KeyboardEvent) => {
-    if (event.code === "KeyP" || event.key === "Escape") {
-      event.preventDefault();
-      this.togglePause();
-      return;
-    }
+  private handleIntent = (intent: InputIntent): boolean => {
+    switch (intent.type) {
+      case "direction":
+        if (!this.isRunning) {
+          return false;
+        }
 
-    if (this.state === "paused") return;
+        this.queueDirection(intent.direction);
+        return true;
 
-    if (
-      (this.state === "over" || this.state === "won") &&
-      (event.key === " " || event.key === "Enter")
-    ) {
-      event.preventDefault();
-      this.restart();
-      return;
-    }
+      case "toggle-pause":
+        this.togglePause();
+        return true;
 
-    if (!this.isRunning) return;
+      case "restart":
+        if (this.state !== "over" && this.state !== "won") {
+          return false;
+        }
 
-    const newDirection = KEY_TO_DIRECTION[event.key.toLowerCase()];
-
-    if (newDirection) {
-      event.preventDefault();
-      this.queueDirection(newDirection);
+        this.restart();
+        return true;
     }
   };
 

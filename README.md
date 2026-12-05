@@ -26,7 +26,8 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 │   │       ├── _game.scss       # Canvas styles
 │   │       └── styles.scss      # Entry that imports the partials
 │   ├── game/
-│   │   ├── game.ts              # Game loop, state machine and input
+│   │   ├── game.ts              # Game loop and state machine
+│   │   ├── input.ts             # Keyboard input mapped to game intents
 │   │   ├── snake.ts             # Snake body, movement and collisions
 │   │   ├── food.ts              # Food placement and full-board detection
 │   │   ├── renderer.ts          # Canvas drawing and cached grid
@@ -34,7 +35,7 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 │   │   ├── color.ts             # Hex parsing and color ramp generation
 │   │   └── *.test.ts            # Unit tests for the game modules
 │   ├── main.ts                  # Application entry point
-│   └── types.ts                 # Shared types (Point, Direction)
+│   └── types.ts                 # Shared types (Point, Direction, Palette, InputIntent)
 ├── index.html                   # HTML shell (canvas: 400x400)
 ├── vite.config.ts               # Vite configuration
 ├── tsconfig.json                # TypeScript compiler options
@@ -46,7 +47,7 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 ### Directory Descriptions
 
 - **`public/`** — Static assets served as-is.
-- **`src/game/`** — Game logic and rendering. `Game` owns the loop and state machine, delegates movement to `Snake`, placements to `Food`, and drawing to `Renderer`.
+- **`src/game/`** — Game logic and rendering. `Game` owns the loop and state machine, delegates movement to `Snake`, placements to `Food`, drawing to `Renderer`, and keyboard handling to `InputController`.
 - **`src/game/theme.ts`** — Typed adapter between CSS and canvas. Canvas cannot resolve `var(--token)`, so the palette is read once with `getComputedStyle` and passed to the renderer.
 - **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the tokens, including the game palette: `--game-grid`, `--game-food`, `--game-snake-head`, `--game-snake-tail`, `--game-text`, `--game-danger`, `--game-success`. The dark variants live in a `prefers-color-scheme: dark` block.
 - **`src/main.ts`** — Validates the `#game` canvas, starts the game and re-applies the palette when `prefers-color-scheme` changes.

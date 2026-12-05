@@ -1,12 +1,4 @@
-export interface Palette {
-  grid: string;
-  food: string;
-  snakeHead: string;
-  snakeTail: string;
-  text: string;
-  danger: string;
-  success: string;
-}
+import type { Palette } from "../types";
 
 const FALLBACK: Palette = {
   grid: "#ccc",

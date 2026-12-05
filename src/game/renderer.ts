@@ -1,7 +1,6 @@
 import { buildRamp } from "./color";
 
-import type { Point } from "../types";
-import type { Palette } from "./theme";
+import type { Palette, Point } from "../types";
 
 const RAMP_STEPS = 64;
 
