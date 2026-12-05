@@ -1,6 +1,14 @@
 # Snake Game
 
-A classic Snake game built with **TypeScript** and **Vite**.
+A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
+
+## Features
+
+- Grid-based snake with wrap-around board edges.
+- Snake speed increases as it eats.
+- Pause, restart, win and game-over states.
+- Snake body rendered as a head-to-tail color ramp.
+- Colors are read from CSS custom properties, so the canvas follows the site theme.
 
 ## Project Structure
 
@@ -9,29 +17,51 @@ A classic Snake game built with **TypeScript** and **Vite**.
 │   └── favicon.svg              # Snake-themed SVG favicon
 ├── src/
 │   ├── assets/
-│   │   └── styles/              # Styles
-│   └── main.ts                  # Application entry point
-├── index.html                   # HTML entry point (game canvas: 400x400)
+│   │   └── styles/
+│   │       ├── _reboot.scss     # Reset and base typography
+│   │       ├── _root.scss       # Design tokens, including --game-* colors
+│   │       ├── _site.scss       # Page layout
+│   │       ├── _game.scss       # Canvas styles
+│   │       └── styles.scss      # Entry that imports the partials
+│   ├── game/
+│   │   ├── game.ts              # Game loop, state machine and input
+│   │   ├── snake.ts             # Snake body, movement and collisions
+│   │   ├── food.ts              # Food placement and full-board detection
+│   │   ├── renderer.ts          # Canvas drawing and cached grid
+│   │   ├── theme.ts             # Reads --game-* tokens into a Palette
+│   │   ├── color.ts             # Hex parsing and color ramp generation
+│   │   └── *.test.ts            # Unit tests for the game modules
+│   ├── main.ts                  # Application entry point
+│   └── types.ts                 # Shared types (Point, Direction)
+├── index.html                   # HTML shell (canvas: 400x400)
 ├── vite.config.ts               # Vite configuration
 ├── tsconfig.json                # TypeScript compiler options
-├── package.json                 # Dependencies & scripts
+├── package.json                 # Dependencies and scripts
 ├── oxlintrc.json                # Linter rules
 └── .oxfmtrc.json                # Formatter rules
 ```
 
 ### Directory Descriptions
 
-- **`public/`** — Static assets served as-is. Currently contains the game favicon.
-- **`src/`** — Source code. All TypeScript and SCSS files live here.
-  - **`src/assets/styles/`** — Modular SCSS architecture using partials. Each partial handles a specific concern (variables, reset, layout, game canvas). The main `styles.scss` file imports them in the correct order.
-  - **`src/main.ts`** — Single TypeScript entry point. Imports styles and will contain the game logic.
-- **`index.html`** — The HTML shell. Contains a `<canvas id="game" width="400" height="400">` element used as the game rendering surface.
+- **`public/`** — Static assets served as-is.
+- **`src/game/`** — Game logic and rendering. `Game` owns the loop and state machine, delegates movement to `Snake`, placements to `Food`, and drawing to `Renderer`.
+- **`src/game/theme.ts`** — Typed adapter between CSS and canvas. Canvas cannot resolve `var(--token)`, so the palette is read once with `getComputedStyle` and passed to the renderer.
+- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the tokens, including the game palette: `--game-grid`, `--game-food`, `--game-snake-head`, `--game-snake-tail`, `--game-text`, `--game-danger`, `--game-success`.
+- **`src/main.ts`** — Validates the `#game` canvas, starts the game and re-applies the palette when `prefers-color-scheme` changes.
+
+## Controls
+
+| Key                  | Action                          |
+| -------------------- | ------------------------------- |
+| Arrow keys or `WASD` | Change direction                |
+| `P` or `Esc`         | Pause / resume                  |
+| `Space` or `Enter`   | Restart after game over or win  |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
 
 ### Installation
 
@@ -43,10 +73,13 @@ npm install
 
 | Command              | Description                                                              |
 | -------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`        | Start the Vite development server with hot module replacement            |
-| `npm run build`      | Type-check with TypeScript and build for production (outputs to `dist/`) |
+| `npm run dev`        | Start the Vite development server                                        |
+| `npm run build`      | Type-check and build for production (outputs to `dist/`)                 |
 | `npm run preview`    | Locally preview the production build                                     |
+| `npm run typecheck`  | Type-check with `tsc` without emitting files                             |
+| `npm test`           | Run the unit tests once with Vitest                                      |
+| `npm run test:watch` | Run the unit tests in watch mode                                         |
 | `npm run lint`       | Run oxlint on `src/`                                                     |
 | `npm run lint:fix`   | Auto-fix lint issues                                                     |
-| `npm run format`     | Check code formatting with oxfmt                                         |
-| `npm run format:fix` | Auto-format code with oxfmt                                              |
+| `npm run format`     | Check formatting of TypeScript, SCSS and `vite.config.ts` with oxfmt     |
+| `npm run format:fix` | Format those files in place                                              |

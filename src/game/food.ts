@@ -1,14 +1,14 @@
 import type { Point } from "../types";
 
 export class Food {
-  private _position: Point;
+  private position: Point;
 
   constructor(position: Point) {
-    this._position = position;
+    this.position = position;
   }
 
   getPosition(): Point {
-    return this._position;
+    return this.position;
   }
 
   respawn(columns: number, rows: number, snakeBody: readonly Point[]): boolean {
@@ -28,7 +28,7 @@ export class Food {
     }
 
     const index = Math.floor(Math.random() * free.length);
-    this._position = free[index]!;
+    this.position = free[index]!;
     return true;
   }
 }

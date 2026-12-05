@@ -5,9 +5,9 @@ import { Food } from "./food";
 import type { Direction } from "../types";
 import type { Palette } from "./theme";
 
-const INITIAL_SPEED = 150;
-const MIN_SPEED = 50;
-const SPEED_STEP = 5;
+const INITIAL_TICK_INTERVAL = 150;
+const MIN_TICK_INTERVAL = 50;
+const TICK_INTERVAL_STEP = 5;
 
 const MAX_FRAME_DELTA = 250;
 const MAX_STEPS_PER_FRAME = 5;
@@ -34,7 +34,7 @@ export class Game {
   private palette: Palette;
 
   private frameId: number | null;
-  private speed: number;
+  private tickInterval: number;
   private lastTime: number | null = null;
   private accumulator: number = 0;
   private directionQueue: Direction[] = [];
@@ -56,7 +56,7 @@ export class Game {
     this.food = this.createFood();
 
     this.frameId = null;
-    this.speed = INITIAL_SPEED;
+    this.tickInterval = INITIAL_TICK_INTERVAL;
 
     document.addEventListener("keydown", this.handleInput);
   }
@@ -130,16 +130,16 @@ export class Game {
 
     let steps = 0;
     while (
-      this.accumulator >= this.speed &&
+      this.accumulator >= this.tickInterval &&
       steps < MAX_STEPS_PER_FRAME &&
       this.state === "playing"
     ) {
-      this.accumulator -= this.speed;
+      this.accumulator -= this.tickInterval;
       this.update();
       steps++;
     }
 
-    this.accumulator = Math.min(this.accumulator, this.speed);
+    this.accumulator = Math.min(this.accumulator, this.tickInterval);
 
     if (this.state !== "playing") return;
 
@@ -157,7 +157,7 @@ export class Game {
     this.stop();
 
     this.directionQueue = [];
-    this.speed = INITIAL_SPEED;
+    this.tickInterval = INITIAL_TICK_INTERVAL;
 
     this.snake = this.createSnake();
     this.food = this.createFood();
@@ -242,7 +242,7 @@ export class Game {
     }
 
     if (hasEaten) {
-      this.speed = Math.max(MIN_SPEED, this.speed - SPEED_STEP);
+      this.tickInterval = Math.max(MIN_TICK_INTERVAL, this.tickInterval - TICK_INTERVAL_STEP);
 
       const respawned = this.food.respawn(this.columns, this.rows, this.snake.getBody());
 
