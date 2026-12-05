@@ -12,7 +12,8 @@ export class Game {
   private loopId: number | null;
   private speed: number;
 
-  private isRunning: boolean = false;
+  private isPaused: boolean = false;
+  private isGameOver: boolean = false;
 
   private readonly columns: number;
   private readonly rows: number;
@@ -39,19 +40,32 @@ export class Game {
   }
 
   start(): void {
+    // stop() идемпотентен (обнуляет loopId после очистки), поэтому
+    // можно вызывать его безусловно — риска создать второй цикл нет
+    this.stop();
+
     this.loopId = window.setInterval(() => this.tick(), this.speed);
-    this.isRunning = true;
   }
 
   stop(): void {
-    if (this.loopId) {
+    // Отдельный метод только для teardown таймера, без управления игровыми флагами
+    if (this.loopId !== null) {
       clearInterval(this.loopId);
+      this.loopId = null;
     }
-    this.isRunning = false;
+  }
+
+  // Флаг запущенности выводится из состояния: игра бежит, пока не на паузе и не окончена
+  private get isRunning(): boolean {
+    return !this.isGameOver && !this.isPaused;
   }
 
   restart(): void {
     this.stop();
+
+    // Сбрасываем состояние после game over или паузы
+    this.isGameOver = false;
+    this.isPaused = false;
 
     // Пересоздает змейку
     const center = this.renderer.getCenter();
@@ -65,29 +79,55 @@ export class Game {
     this.start();
   }
 
-  handleInput = (event: KeyboardEvent) => {
-    const keyToDirection: Record<string, Direction> = {
-      ArrowUp: "UP",
-      ArrowDown: "DOWN",
-      ArrowLeft: "LEFT",
-      ArrowRight: "RIGHT",
-      w: "UP",
-      s: "DOWN",
-      a: "LEFT",
-      d: "RIGHT",
-    };
+  togglePause(): void {
+    if (this.isGameOver) return; // Нельзя ставить на паузу, если игра уже окончена
 
-    const newDirection = keyToDirection[event.key];
+    this.isPaused = !this.isPaused;
 
-    if (newDirection) {
-      event.preventDefault();
-      this.snake.changeDirection(newDirection);
+    // Используем те же методы, что и для старта/рестарта — без дублирования логики
+    if (this.isPaused) {
+      this.stop(); // Останавливаем таймер
+      this.renderer.drawText("PAUSED", "#ffffff", 40);
+    } else {
+      this.start(); // Запускаем таймер заново
     }
+  }
+
+  handleInput = (event: KeyboardEvent) => {
+    // Обработка паузы (например, клавиша P или Escape)
+    if (event.key === "p" || event.key === "Escape") {
+      event.preventDefault();
+      this.togglePause();
+      return; // Выходим, чтобы не менять направление во время паузы
+    }
+
+    // Если игра на паузе, игнорируем управление змейкой
+    if (this.isPaused) return;
 
     // Перезапуск по Space/Enter, если игра не запущена
     if (!this.isRunning && (event.key === " " || event.key === "Enter")) {
       event.preventDefault();
       this.restart();
+    }
+
+    if (this.isRunning) {
+      const keyToDirection: Record<string, Direction> = {
+        ArrowUp: "UP",
+        ArrowDown: "DOWN",
+        ArrowLeft: "LEFT",
+        ArrowRight: "RIGHT",
+        w: "UP",
+        s: "DOWN",
+        a: "LEFT",
+        d: "RIGHT",
+      };
+
+      const newDirection = keyToDirection[event.key];
+
+      if (newDirection) {
+        event.preventDefault();
+        this.snake.changeDirection(newDirection);
+      }
     }
   };
 
@@ -111,6 +151,7 @@ export class Game {
 
     if (this.snake.hasCollidedWithSelf()) {
       this.stop(); // Останавливаем цикл
+      this.isGameOver = true;
 
       // Рисуем финальный кадр, чтобы игрок видел место аварии
       this.renderer.clear();
