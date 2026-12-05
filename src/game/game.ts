@@ -144,10 +144,14 @@ export class Game {
 
     // "Портальная" логика: голова вышла за границы — появляется с противоположной стороны
     const newHead = this.snake.getHead();
-    this.snake.teleportTo({
-      x: (newHead.x + this.columns) % this.columns,
-      y: (newHead.y + this.rows) % this.rows,
-    });
+    this.snake.teleportTo(
+      {
+        x: (newHead.x + this.columns) % this.columns,
+        y: (newHead.y + this.rows) % this.rows,
+      },
+      this.columns,
+      this.rows,
+    );
 
     if (this.snake.hasCollidedWithSelf()) {
       this.stop(); // Останавливаем цикл

@@ -35,7 +35,7 @@ export class Snake {
     return [...this.body];
   }
 
-  teleportTo(point: Point): void {
+  teleportTo(point: Point, columns: number, rows: number): void {
     const head = this.getHead();
 
     // Вычисляем смещение новой головы относительно текущей позиции
@@ -43,9 +43,10 @@ export class Snake {
     const deltaY = point.y - head.y;
 
     // Пересчитываем все координаты тела относительно новой головы
+    // и приводим их в границы игрового поля после сдвига
     this.body = this.body.map((segment) => ({
-      x: segment.x + deltaX,
-      y: segment.y + deltaY,
+      x: (segment.x + deltaX + columns) % columns,
+      y: (segment.y + deltaY + rows) % rows,
     }));
   }
 
