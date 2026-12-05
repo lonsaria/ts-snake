@@ -35,8 +35,18 @@ export class Snake {
     return [...this.body];
   }
 
-  setHead(point: Point): void {
-    this.body[0] = point;
+  teleportTo(point: Point): void {
+    const head = this.getHead();
+
+    // Вычисляем смещение новой головы относительно текущей позиции
+    const deltaX = point.x - head.x;
+    const deltaY = point.y - head.y;
+
+    // Пересчитываем все координаты тела относительно новой головы
+    this.body = this.body.map((segment) => ({
+      x: segment.x + deltaX,
+      y: segment.y + deltaY,
+    }));
   }
 
   changeDirection(newDirection: Direction): void {
