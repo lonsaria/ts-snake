@@ -1,4 +1,9 @@
+import { buildRamp } from "./color";
+
 import type { Point } from "../types";
+import type { Palette } from "./theme";
+
+const RAMP_STEPS = 64;
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -6,8 +11,10 @@ export class Renderer {
   private readonly cellSize: number;
   private readonly columns: number;
   private readonly rows: number;
+  private palette: Palette;
+  private ramp: string[];
 
-  constructor(canvas: HTMLCanvasElement, cellSize: number) {
+  constructor(canvas: HTMLCanvasElement, cellSize: number, palette: Palette) {
     const ctx = canvas.getContext("2d");
 
     if (!ctx) {
@@ -25,6 +32,9 @@ export class Renderer {
       throw new Error("Canvas dimensions must be divisible by cell size");
     }
 
+    this.palette = palette;
+    this.ramp = buildRamp(palette.snakeHead, palette.snakeTail, RAMP_STEPS);
+
     this.grid = document.createElement("canvas");
     this.grid.width = canvas.width;
     this.grid.height = canvas.height;
@@ -39,7 +49,7 @@ export class Renderer {
   }
 
   private drawGridLines(ctx: CanvasRenderingContext2D): void {
-    ctx.strokeStyle = "#ccc";
+    ctx.strokeStyle = this.palette.grid;
     ctx.lineWidth = 1;
 
     for (let x = 0; x <= this.columns; x++) {
@@ -55,6 +65,20 @@ export class Renderer {
       ctx.lineTo(this.grid.width, y * this.cellSize);
       ctx.stroke();
     }
+  }
+
+  setPalette(palette: Palette): void {
+    this.palette = palette;
+    this.ramp = buildRamp(palette.snakeHead, palette.snakeTail, RAMP_STEPS);
+
+    const gridCtx = this.grid.getContext("2d");
+
+    if (!gridCtx) {
+      return;
+    }
+
+    gridCtx.clearRect(0, 0, this.grid.width, this.grid.height);
+    this.drawGridLines(gridCtx);
   }
 
   getColumns(): number {
@@ -87,6 +111,17 @@ export class Renderer {
 
     this.ctx.fillStyle = color;
     this.ctx.fillRect(pixelX, pixelY, size, size);
+  }
+
+  drawSnake(body: readonly Point[]): void {
+    const denominator = Math.max(body.length - 1, 1);
+
+    for (let index = 0; index < body.length; index++) {
+      const t = index / denominator;
+      const color = this.ramp[Math.round(t * (this.ramp.length - 1))] ?? this.palette.snakeTail;
+
+      this.drawCell(body[index]!, color);
+    }
   }
 
   drawCircle(point: Point, color: string, padding: number = 1): void {

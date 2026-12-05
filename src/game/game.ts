@@ -3,6 +3,7 @@ import { Snake, OPPOSITE_DIRECTIONS } from "./snake";
 import { Food } from "./food";
 
 import type { Direction } from "../types";
+import type { Palette } from "./theme";
 
 const INITIAL_SPEED = 150;
 const MIN_SPEED = 50;
@@ -30,6 +31,7 @@ export class Game {
   private renderer: Renderer;
   private snake: Snake;
   private food: Food;
+  private palette: Palette;
 
   private frameId: number | null;
   private speed: number;
@@ -43,8 +45,9 @@ export class Game {
   private readonly columns: number;
   private readonly rows: number;
 
-  constructor(canvas: HTMLCanvasElement, cellSize: number) {
-    this.renderer = new Renderer(canvas, cellSize);
+  constructor(canvas: HTMLCanvasElement, cellSize: number, palette: Palette) {
+    this.palette = palette;
+    this.renderer = new Renderer(canvas, cellSize, palette);
 
     this.columns = this.renderer.getColumns();
     this.rows = this.renderer.getRows();
@@ -89,6 +92,26 @@ export class Game {
   destroy(): void {
     this.stop();
     document.removeEventListener("keydown", this.handleInput);
+  }
+
+  applyPalette(palette: Palette): void {
+    this.palette = palette;
+    this.renderer.setPalette(palette);
+
+    if (this.state === "paused") {
+      this.render();
+      this.renderer.drawText("PAUSED", palette.text, 40);
+      return;
+    }
+
+    if (this.state === "over" || this.state === "won") {
+      const result = this.state;
+      this.render();
+      this.drawEndOverlay(result);
+      return;
+    }
+
+    this.dirty = true;
   }
 
   private readonly loop = (timestamp: number): void => {
@@ -155,7 +178,7 @@ export class Game {
     this.state = "paused";
     this.stop();
     this.directionQueue = [];
-    this.renderer.drawText("PAUSED", "#ffffff", 40);
+    this.renderer.drawText("PAUSED", this.palette.text, 40);
   }
 
   private queueDirection(direction: Direction): void {
@@ -235,14 +258,15 @@ export class Game {
 
     this.render();
     this.dirty = false;
+    this.drawEndOverlay(result);
+  }
 
-    if (result === "won") {
-      this.renderer.drawText("YOU WIN!", "#2d6a4f", 40, -20);
-    } else {
-      this.renderer.drawText("GAME OVER", "#e63946", 40, -20);
-    }
+  private drawEndOverlay(result: "over" | "won"): void {
+    const label = result === "won" ? "YOU WIN!" : "GAME OVER";
+    const color = result === "won" ? this.palette.success : this.palette.danger;
 
-    this.renderer.drawText("Press SPACE to restart", "#ffffff", 20, 20);
+    this.renderer.drawText(label, color, 40, -20);
+    this.renderer.drawText("Press SPACE to restart", this.palette.text, 20, 20);
   }
 
   private render(): void {
@@ -250,12 +274,9 @@ export class Game {
     this.renderer.drawGrid();
 
     if (this.state !== "won") {
-      this.renderer.drawCircle(this.food.getPosition(), "#e63946");
+      this.renderer.drawCircle(this.food.getPosition(), this.palette.food);
     }
 
-    this.snake.getBody().forEach((segment, index) => {
-      const color = index === 0 ? "#2d6a4f" : "#52b788";
-      this.renderer.drawCell(segment, color);
-    });
+    this.renderer.drawSnake(this.snake.getBody());
   }
 }
