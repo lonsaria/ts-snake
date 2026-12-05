@@ -45,11 +45,9 @@ export class Renderer {
   }
 
   drawGrid(): void {
-    // Set grid line style
     this.ctx.strokeStyle = "#ccc";
     this.ctx.lineWidth = 1;
 
-    // Draw vertical lines
     for (let x = 0; x <= this.columns; x++) {
       this.ctx.beginPath();
       this.ctx.moveTo(x * this.cellSize, 0);
@@ -57,7 +55,6 @@ export class Renderer {
       this.ctx.stroke();
     }
 
-    // Draw horizontal lines
     for (let y = 0; y <= this.rows; y++) {
       this.ctx.beginPath();
       this.ctx.moveTo(0, y * this.cellSize);
@@ -86,10 +83,10 @@ export class Renderer {
     this.ctx.fill();
   }
 
-  drawText(text: string, color: string, fontSize: number = 30): void {
+  drawText(text: string, color: string, fontSize: number = 30, offsetY: number = 0): void {
     this.ctx.font = `${fontSize}px sans-serif`;
     this.ctx.fillStyle = color;
     this.ctx.textAlign = "center";
-    this.ctx.fillText(text, this.ctx.canvas.width / 2, this.ctx.canvas.height / 2);
+    this.ctx.fillText(text, this.ctx.canvas.width / 2, this.ctx.canvas.height / 2 + offsetY);
   }
 }

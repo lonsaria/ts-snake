@@ -1,10 +1,16 @@
 import type { Point, Direction } from "../types";
 
+export const OPPOSITE_DIRECTIONS: Readonly<Record<Direction, Direction>> = {
+  UP: "DOWN",
+  DOWN: "UP",
+  LEFT: "RIGHT",
+  RIGHT: "LEFT",
+};
+
 export class Snake {
   private body: Point[];
   private direction: Direction;
 
-  // Конструктор принимает начальную точку, длину и направление змейки.
   constructor(startPoint: Point, initialLength: number, initialDirection: Direction) {
     this.direction = initialDirection;
 
@@ -38,12 +44,9 @@ export class Snake {
   teleportTo(point: Point, columns: number, rows: number): void {
     const head = this.getHead();
 
-    // Вычисляем смещение новой головы относительно текущей позиции
     const deltaX = point.x - head.x;
     const deltaY = point.y - head.y;
 
-    // Пересчитываем все координаты тела относительно новой головы
-    // и приводим их в границы игрового поля после сдвига
     this.body = this.body.map((segment) => ({
       x: (segment.x + deltaX + columns) % columns,
       y: (segment.y + deltaY + rows) % rows,
@@ -55,14 +58,7 @@ export class Snake {
   }
 
   changeDirection(newDirection: Direction): void {
-    const oppositeDirections: Record<Direction, Direction> = {
-      UP: "DOWN",
-      DOWN: "UP",
-      LEFT: "RIGHT",
-      RIGHT: "LEFT",
-    };
-
-    if (newDirection !== oppositeDirections[this.direction]) {
+    if (newDirection !== OPPOSITE_DIRECTIONS[this.direction]) {
       this.direction = newDirection;
     }
   }
@@ -89,7 +85,6 @@ export class Snake {
 
   hasCollidedWithSelf(): boolean {
     const head = this.getHead();
-    // Проверяем, совпадает ли голова с любым сегментом тела, начиная с индекса 1 (пропуская саму голову)
     return this.body.slice(1).some((segment) => segment.x === head.x && segment.y === head.y);
   }
 }
