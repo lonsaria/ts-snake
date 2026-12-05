@@ -7,30 +7,31 @@ import type { Direction } from "../types/types";
 export class Game {
   private renderer: Renderer;
   private snake: Snake;
+  private food: Food;
+
   private loopId: number | null;
   private speed: number;
+
+  private isRunning: boolean = false;
 
   private readonly columns: number;
   private readonly rows: number;
 
-  private food: Food;
-
   constructor(canvas: HTMLCanvasElement, cellSize: number) {
     this.renderer = new Renderer(canvas, cellSize);
 
-    this.columns = Math.floor(canvas.width / cellSize);
-    this.rows = Math.floor(canvas.height / cellSize);
+    this.columns = this.renderer.getColumns();
+    this.rows = this.renderer.getRows();
 
     // Определяем начальную позицию змейки
-    const centerX = Math.floor(this.columns / 2);
-    const centerY = Math.floor(this.rows / 2);
-
-    this.snake = new Snake({ x: centerX, y: centerY }, 3, "RIGHT");
+    const center = this.renderer.getCenter();
+    this.snake = new Snake({ x: center.x, y: center.y }, 3, "RIGHT");
 
     // Определяем начальную точку для фрукта
     this.food = new Food({ x: 0, y: 0 });
     this.food.respawn(this.columns, this.rows, this.snake.getBody());
 
+    // Инициализация игрового цикла
     this.loopId = null;
     this.speed = 100;
 
@@ -39,12 +40,29 @@ export class Game {
 
   start(): void {
     this.loopId = window.setInterval(() => this.tick(), this.speed);
+    this.isRunning = true;
   }
 
   stop(): void {
     if (this.loopId) {
       clearInterval(this.loopId);
     }
+    this.isRunning = false;
+  }
+
+  restart(): void {
+    this.stop();
+
+    // Пересоздает змейку
+    const center = this.renderer.getCenter();
+    this.snake = new Snake({ x: center.x, y: center.y }, 3, "RIGHT");
+
+    // Определяем точку для фрукта
+    this.food = new Food({ x: 0, y: 0 });
+    this.food.respawn(this.columns, this.rows, this.snake.getBody());
+
+    // Запускает новую итерацию
+    this.start();
   }
 
   handleInput = (event: KeyboardEvent) => {
@@ -65,12 +83,15 @@ export class Game {
       event.preventDefault();
       this.snake.changeDirection(newDirection);
     }
+
+    // Перезапуск по Space/Enter, если игра не запущена
+    if (!this.isRunning && (event.key === " " || event.key === "Enter")) {
+      event.preventDefault();
+      this.restart();
+    }
   };
 
   tick(): void {
-    this.renderer.clear();
-    this.renderer.drawGrid();
-
     const head = this.snake.getHead();
     const foodPos = this.food.getPosition();
 
@@ -81,15 +102,37 @@ export class Game {
       this.snake.move(false);
     }
 
-    // Отрисовка еды
-    this.renderer.drawCell(this.food.getPosition(), "#e63946");
-
-    // Отрисовка змейки
-    const body = this.snake.getBody();
-
-    body.forEach((segment, index) => {
-      const color = index === 0 ? "#2d6a4f" : "#52b788";
-      this.renderer.drawCell(segment, color);
+    // "Портальная" логика: голова вышла за границы — появляется с противоположной стороны
+    const newHead = this.snake.getHead();
+    this.snake.setHead({
+      x: (newHead.x + this.columns) % this.columns,
+      y: (newHead.y + this.rows) % this.rows,
     });
+
+    if (this.snake.hasCollidedWithSelf()) {
+      this.stop(); // Останавливаем цикл
+
+      // Рисуем финальный кадр, чтобы игрок видел место аварии
+      this.renderer.clear();
+      this.renderer.drawGrid();
+      this.renderer.drawCell(this.food.getPosition(), "#e63946");
+      this.snake.getBody().forEach((segment, index) => {
+        const color = index === 0 ? "#2d6a4f" : "#52b788";
+        this.renderer.drawCell(segment, color);
+      });
+
+      // Рисуем текст поверх
+      this.renderer.drawText("GAME OVER", "#e63946", 40);
+      this.renderer.drawText("Press SPACE to restart", "#ffffff", 20);
+    } else {
+      this.renderer.clear();
+      this.renderer.drawGrid();
+      this.renderer.drawCell(this.food.getPosition(), "#e63946");
+
+      this.snake.getBody().forEach((segment, index) => {
+        const color = index === 0 ? "#2d6a4f" : "#52b788";
+        this.renderer.drawCell(segment, color);
+      });
+    }
   }
 }

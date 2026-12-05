@@ -16,12 +16,28 @@ export class Renderer {
     this.ctx = ctx;
 
     this.cellSize = cellSize;
+
     this.columns = Math.floor(canvas.width / this.cellSize);
     this.rows = Math.floor(canvas.height / this.cellSize);
 
     if (canvas.width % this.cellSize !== 0 || canvas.height % this.cellSize !== 0) {
       throw new Error("Canvas dimensions must be divisible by cell size");
     }
+  }
+
+  getColumns(): number {
+    return this.columns;
+  }
+
+  getRows(): number {
+    return this.rows;
+  }
+
+  getCenter(): Point {
+    return {
+      x: Math.floor(this.columns / 2),
+      y: Math.floor(this.rows / 2),
+    };
   }
 
   clear(): void {
@@ -57,5 +73,12 @@ export class Renderer {
 
     this.ctx.fillStyle = color;
     this.ctx.fillRect(pixelX, pixelY, size, size);
+  }
+
+  drawText(text: string, color: string, fontSize: number = 30): void {
+    this.ctx.font = `${fontSize}px sans-serif`;
+    this.ctx.fillStyle = color;
+    this.ctx.textAlign = "center";
+    this.ctx.fillText(text, this.ctx.canvas.width / 2, this.ctx.canvas.height / 2);
   }
 }

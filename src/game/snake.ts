@@ -35,6 +35,10 @@ export class Snake {
     return [...this.body];
   }
 
+  setHead(point: Point): void {
+    this.body[0] = point;
+  }
+
   changeDirection(newDirection: Direction): void {
     const oppositeDirections: Record<Direction, Direction> = {
       UP: "DOWN",
@@ -66,5 +70,11 @@ export class Snake {
     if (!shouldGrow) {
       this.body.pop();
     }
+  }
+
+  hasCollidedWithSelf(): boolean {
+    const head = this.getHead();
+    // Проверяем, совпадает ли голова с любым сегментом тела, начиная с индекса 1 (пропуская саму голову)
+    return this.body.slice(1).some((segment) => segment.x === head.x && segment.y === head.y);
   }
 }
