@@ -6,7 +6,7 @@ A classic Snake game built with **TypeScript** and **Vite**.
 
 ```
 ├── public/
-│   └── favicon.svg          # Snake-themed SVG favicon
+│   └── favicon.svg              # Snake-themed SVG favicon
 ├── src/
 │   ├── assets/
 │   │   └── styles/              # Styles
