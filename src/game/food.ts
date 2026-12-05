@@ -11,22 +11,24 @@ export class Food {
     return this._position;
   }
 
-  respawn(columns: number, rows: number, snakeBody: readonly Point[]): void {
-    let newX: number;
-    let newY: number;
+  respawn(columns: number, rows: number, snakeBody: readonly Point[]): boolean {
+    const occupied = new Set(snakeBody.map((segment) => segment.y * columns + segment.x));
+    const free: Point[] = [];
 
-    let isEqual = true;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < columns; x++) {
+        if (!occupied.has(y * columns + x)) {
+          free.push({ x, y });
+        }
+      }
+    }
 
-    do {
-      newX = Math.floor(Math.random() * columns);
-      newY = Math.floor(Math.random() * rows);
+    if (free.length === 0) {
+      return false;
+    }
 
-      isEqual = snakeBody.some((segment) => segment.x === newX && segment.y === newY);
-    } while (isEqual);
-
-    this._position = {
-      x: newX,
-      y: newY,
-    };
+    const index = Math.floor(Math.random() * free.length);
+    this._position = free[index]!;
+    return true;
   }
 }
