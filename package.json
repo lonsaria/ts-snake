@@ -12,8 +12,8 @@
     "test:watch": "vitest",
     "lint": "oxlint src/",
     "lint:fix": "oxlint src/ --fix",
-    "format": "oxfmt --check \"src/**/*.ts\"",
-    "format:fix": "oxfmt --write \"src/**/*.ts\""
+    "format": "oxfmt --check \"src/**/*.ts\" \"src/**/*.scss\" \"vite.config.ts\"",
+    "format:fix": "oxfmt --write \"src/**/*.ts\" \"src/**/*.scss\" \"vite.config.ts\""
   },
   "author": {
     "name": "Maria Lonshakova",

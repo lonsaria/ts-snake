@@ -1,4 +1,9 @@
 {
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
   "rules": {
     "typescript/no-unused-vars": "error",
     "no-console": "warn",
