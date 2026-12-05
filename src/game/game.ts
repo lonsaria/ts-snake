@@ -2,7 +2,7 @@ import { Renderer } from "./renderer";
 import { Snake } from "./snake";
 import { Food } from "./food";
 
-import type { Direction } from "../types/types";
+import type { Direction } from "../types";
 
 const INITIAL_SPEED = 150;
 const MIN_SPEED = 50;

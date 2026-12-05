@@ -1,4 +1,4 @@
-import type { Point, Direction } from "../types/types";
+import type { Point, Direction } from "../types";
 
 export class Snake {
   private body: Point[];

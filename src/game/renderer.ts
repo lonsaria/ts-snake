@@ -1,4 +1,4 @@
-import type { Point } from "../types/types";
+import type { Point } from "../types";
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;

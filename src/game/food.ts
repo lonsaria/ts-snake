@@ -1,4 +1,4 @@
-import type { Point } from "../types/types";
+import type { Point } from "../types";
 
 export class Food {
   private _position: Point;
