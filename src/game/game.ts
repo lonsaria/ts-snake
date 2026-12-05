@@ -9,8 +9,11 @@ export class Game {
   private snake: Snake;
   private food: Food;
 
-  private loopId: number | null;
+  private frameId: number | null;
   private speed: number;
+  private lastTime: number | null = null;
+  private accumulator: number = 0;
+  private directionQueue: Direction[] = [];
 
   private isPaused: boolean = false;
   private isGameOver: boolean = false;
@@ -33,27 +36,47 @@ export class Game {
     this.food.respawn(this.columns, this.rows, this.snake.getBody());
 
     // Инициализация игрового цикла
-    this.loopId = null;
-    this.speed = 100;
+    this.frameId = null;
+    this.speed = 150;
 
     document.addEventListener("keydown", this.handleInput);
   }
 
   start(): void {
-    // stop() идемпотентен (обнуляет loopId после очистки), поэтому
-    // можно вызывать его безусловно — риска создать второй цикл нет
     this.stop();
 
-    this.loopId = window.setInterval(() => this.tick(), this.speed);
+    this.lastTime = null;
+    this.accumulator = 0;
+    this.frameId = requestAnimationFrame(this.loop);
   }
 
   stop(): void {
     // Отдельный метод только для teardown таймера, без управления игровыми флагами
-    if (this.loopId !== null) {
-      clearInterval(this.loopId);
-      this.loopId = null;
+    if (this.frameId !== null) {
+      cancelAnimationFrame(this.frameId);
+      this.frameId = null;
     }
   }
+
+  // Игровой цикл на requestAnimationFrame с накоплением времени (аналог setInterval с фиксированной задержкой)
+  private readonly loop = (timestamp: number): void => {
+    this.frameId = requestAnimationFrame(this.loop);
+
+    if (this.lastTime === null) {
+      this.lastTime = timestamp;
+    }
+
+    const delta = timestamp - this.lastTime;
+    this.lastTime = timestamp;
+
+    this.accumulator += delta;
+    while (this.accumulator >= this.speed) {
+      this.accumulator -= this.speed;
+      this.update();
+    }
+
+    this.render();
+  };
 
   // Флаг запущенности выводится из состояния: игра бежит, пока не на паузе и не окончена
   private get isRunning(): boolean {
@@ -66,6 +89,7 @@ export class Game {
     // Сбрасываем состояние после game over или паузы
     this.isGameOver = false;
     this.isPaused = false;
+    this.directionQueue = [];
 
     // Пересоздает змейку
     const center = this.renderer.getCenter();
@@ -87,10 +111,17 @@ export class Game {
     // Используем те же методы, что и для старта/рестарта — без дублирования логики
     if (this.isPaused) {
       this.stop(); // Останавливаем таймер
+      this.directionQueue = []; // Очищаем очередь поворотов при паузе
       this.renderer.drawText("PAUSED", "#ffffff", 40);
     } else {
       this.start(); // Запускаем таймер заново
     }
+  }
+
+  private queueDirection(direction: Direction): void {
+    // Повороты кладём в очередь и применяем по одному в update —
+    // так быстрые нажатия не теряются и не создают конфликтов
+    this.directionQueue.push(direction);
   }
 
   handleInput = (event: KeyboardEvent) => {
@@ -126,12 +157,18 @@ export class Game {
 
       if (newDirection) {
         event.preventDefault();
-        this.snake.changeDirection(newDirection);
+        this.queueDirection(newDirection);
       }
     }
   };
 
-  tick(): void {
+  private update(): void {
+    // Применяем поворот из очереди, если он есть
+    const nextDirection = this.directionQueue.shift();
+    if (nextDirection) {
+      this.snake.changeDirection(nextDirection);
+    }
+
     const head = this.snake.getHead();
     const foodPos = this.food.getPosition();
 
@@ -150,7 +187,7 @@ export class Game {
         y: (newHead.y + this.rows) % this.rows,
       },
       this.columns,
-      this.rows,
+      this.rows
     );
 
     if (this.snake.hasCollidedWithSelf()) {
@@ -158,26 +195,20 @@ export class Game {
       this.isGameOver = true;
 
       // Рисуем финальный кадр, чтобы игрок видел место аварии
-      this.renderer.clear();
-      this.renderer.drawGrid();
-      this.renderer.drawCell(this.food.getPosition(), "#e63946");
-      this.snake.getBody().forEach((segment, index) => {
-        const color = index === 0 ? "#2d6a4f" : "#52b788";
-        this.renderer.drawCell(segment, color);
-      });
-
-      // Рисуем текст поверх
+      this.render();
       this.renderer.drawText("GAME OVER", "#e63946", 40);
       this.renderer.drawText("Press SPACE to restart", "#ffffff", 20);
-    } else {
-      this.renderer.clear();
-      this.renderer.drawGrid();
-      this.renderer.drawCell(this.food.getPosition(), "#e63946");
-
-      this.snake.getBody().forEach((segment, index) => {
-        const color = index === 0 ? "#2d6a4f" : "#52b788";
-        this.renderer.drawCell(segment, color);
-      });
     }
+  }
+
+  private render(): void {
+    this.renderer.clear();
+    this.renderer.drawGrid();
+    this.renderer.drawCell(this.food.getPosition(), "#e63946");
+
+    this.snake.getBody().forEach((segment, index) => {
+      const color = index === 0 ? "#2d6a4f" : "#52b788";
+      this.renderer.drawCell(segment, color);
+    });
   }
 }
