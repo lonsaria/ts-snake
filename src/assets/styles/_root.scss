@@ -1,5 +1,6 @@
 :root {
   font-size: 16px;
+  color-scheme: light dark;
 
   --base-font-size: 1rem;
   --base-font-family: "Inter", sans-serif;
@@ -14,4 +15,19 @@
   --game-text: #1b4332;
   --game-danger: #e63946;
   --game-success: #2d6a4f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --body-bg: #101614;
+    --body-color: #c9d6d0;
+
+    --game-grid: #2a3630;
+    --game-food: #ff6b6b;
+    --game-snake-head: #95d5b2;
+    --game-snake-tail: #2d6a4f;
+    --game-text: #e8f4ee;
+    --game-danger: #ff7b72;
+    --game-success: #74c69d;
+  }
 }

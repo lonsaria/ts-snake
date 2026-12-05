@@ -9,6 +9,7 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 - Pause, restart, win and game-over states.
 - Snake body rendered as a head-to-tail color ramp.
 - Colors are read from CSS custom properties, so the canvas follows the site theme.
+- Light and dark palettes chosen with `prefers-color-scheme`, applied at runtime.
 - The canvas scales down to fit narrow screens and stays crisp on HiDPI displays.
 
 ## Project Structure
@@ -47,7 +48,7 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 - **`public/`** — Static assets served as-is.
 - **`src/game/`** — Game logic and rendering. `Game` owns the loop and state machine, delegates movement to `Snake`, placements to `Food`, and drawing to `Renderer`.
 - **`src/game/theme.ts`** — Typed adapter between CSS and canvas. Canvas cannot resolve `var(--token)`, so the palette is read once with `getComputedStyle` and passed to the renderer.
-- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the tokens, including the game palette: `--game-grid`, `--game-food`, `--game-snake-head`, `--game-snake-tail`, `--game-text`, `--game-danger`, `--game-success`.
+- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the tokens, including the game palette: `--game-grid`, `--game-food`, `--game-snake-head`, `--game-snake-tail`, `--game-text`, `--game-danger`, `--game-success`. The dark variants live in a `prefers-color-scheme: dark` block.
 - **`src/main.ts`** — Validates the `#game` canvas, starts the game and re-applies the palette when `prefers-color-scheme` changes.
 
 ## Controls
