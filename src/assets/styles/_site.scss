@@ -13,4 +13,5 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: min(400px, 100%, 100lvh);
 }

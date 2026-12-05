@@ -9,6 +9,7 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 - Pause, restart, win and game-over states.
 - Snake body rendered as a head-to-tail color ramp.
 - Colors are read from CSS custom properties, so the canvas follows the site theme.
+- The canvas scales down to fit narrow screens and stays crisp on HiDPI displays.
 
 ## Project Structure
 

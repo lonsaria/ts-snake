@@ -98,20 +98,26 @@ export class Game {
     this.palette = palette;
     this.renderer.setPalette(palette);
 
+    if (this.state === "playing" || this.state === "idle") {
+      this.dirty = true;
+      return;
+    }
+
+    this.redraw();
+    this.dirty = false;
+  }
+
+  private redraw(): void {
+    this.render();
+
     if (this.state === "paused") {
-      this.render();
-      this.renderer.drawText("PAUSED", palette.text, 40);
+      this.renderer.drawText("PAUSED", this.palette.text, 40);
       return;
     }
 
     if (this.state === "over" || this.state === "won") {
-      const result = this.state;
-      this.render();
-      this.drawEndOverlay(result);
-      return;
+      this.drawEndOverlay(this.state);
     }
-
-    this.dirty = true;
   }
 
   private readonly loop = (timestamp: number): void => {
@@ -256,9 +262,8 @@ export class Game {
     this.stop();
     this.state = result;
 
-    this.render();
+    this.redraw();
     this.dirty = false;
-    this.drawEndOverlay(result);
   }
 
   private drawEndOverlay(result: "over" | "won"): void {

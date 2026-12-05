@@ -6,13 +6,18 @@ import type { Palette } from "./theme";
 const RAMP_STEPS = 64;
 
 export class Renderer {
+  private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly grid: HTMLCanvasElement;
   private readonly cellSize: number;
   private readonly columns: number;
   private readonly rows: number;
+  private readonly width: number;
+  private readonly height: number;
   private palette: Palette;
   private ramp: string[];
+  private scaleX = 1;
+  private scaleY = 1;
 
   constructor(canvas: HTMLCanvasElement, cellSize: number, palette: Palette) {
     const ctx = canvas.getContext("2d");
@@ -21,14 +26,17 @@ export class Renderer {
       throw new Error("Failed to obtain the 2D canvas context.");
     }
 
+    this.canvas = canvas;
     this.ctx = ctx;
-
     this.cellSize = cellSize;
 
-    this.columns = Math.floor(canvas.width / this.cellSize);
-    this.rows = Math.floor(canvas.height / this.cellSize);
+    this.width = canvas.width;
+    this.height = canvas.height;
 
-    if (canvas.width % this.cellSize !== 0 || canvas.height % this.cellSize !== 0) {
+    this.columns = Math.floor(this.width / this.cellSize);
+    this.rows = Math.floor(this.height / this.cellSize);
+
+    if (this.width % this.cellSize !== 0 || this.height % this.cellSize !== 0) {
       throw new Error("Canvas dimensions must be divisible by cell size");
     }
 
@@ -36,33 +44,80 @@ export class Renderer {
     this.ramp = buildRamp(palette.snakeHead, palette.snakeTail, RAMP_STEPS);
 
     this.grid = document.createElement("canvas");
-    this.grid.width = canvas.width;
-    this.grid.height = canvas.height;
+    this.setupSize();
+  }
 
-    const gridCtx = this.grid.getContext("2d");
+  private setupSize(): void {
+    const rect = this.canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
 
-    if (!gridCtx) {
+    const cssWidth = rect.width || this.width;
+    const cssHeight = rect.height || this.height;
+
+    const deviceWidth = Math.max(1, Math.round(cssWidth * ratio));
+    const deviceHeight = Math.max(1, Math.round(cssHeight * ratio));
+
+    this.canvas.width = deviceWidth;
+    this.canvas.height = deviceHeight;
+
+    this.scaleX = deviceWidth / this.width;
+    this.scaleY = deviceHeight / this.height;
+
+    this.applyTransform();
+
+    this.grid.width = deviceWidth;
+    this.grid.height = deviceHeight;
+
+    this.drawGridLines(this.getGridContext());
+  }
+
+  private applyTransform(): void {
+    this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, 0, 0);
+  }
+
+  private getGridContext(): CanvasRenderingContext2D {
+    const ctx = this.grid.getContext("2d");
+
+    if (!ctx) {
       throw new Error("Failed to obtain the grid canvas context.");
     }
 
-    this.drawGridLines(gridCtx);
+    return ctx;
   }
 
   private drawGridLines(ctx: CanvasRenderingContext2D): void {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.grid.width, this.grid.height);
     ctx.strokeStyle = this.palette.grid;
-    ctx.lineWidth = 1;
+
+    const thicknessX = Math.max(1, Math.round(this.scaleX));
+    const thicknessY = Math.max(1, Math.round(this.scaleY));
+
+    const offsetX = thicknessX / 2;
+    const offsetY = thicknessY / 2;
+
+    const maxX = this.grid.width - offsetX;
+    const maxY = this.grid.height - offsetY;
+
+    ctx.lineWidth = thicknessX;
 
     for (let x = 0; x <= this.columns; x++) {
+      const position = Math.min(Math.round(x * this.cellSize * this.scaleX) + offsetX, maxX);
+
       ctx.beginPath();
-      ctx.moveTo(x * this.cellSize, 0);
-      ctx.lineTo(x * this.cellSize, this.grid.height);
+      ctx.moveTo(position, 0);
+      ctx.lineTo(position, this.grid.height);
       ctx.stroke();
     }
 
+    ctx.lineWidth = thicknessY;
+
     for (let y = 0; y <= this.rows; y++) {
+      const position = Math.min(Math.round(y * this.cellSize * this.scaleY) + offsetY, maxY);
+
       ctx.beginPath();
-      ctx.moveTo(0, y * this.cellSize);
-      ctx.lineTo(this.grid.width, y * this.cellSize);
+      ctx.moveTo(0, position);
+      ctx.lineTo(this.grid.width, position);
       ctx.stroke();
     }
   }
@@ -70,15 +125,7 @@ export class Renderer {
   setPalette(palette: Palette): void {
     this.palette = palette;
     this.ramp = buildRamp(palette.snakeHead, palette.snakeTail, RAMP_STEPS);
-
-    const gridCtx = this.grid.getContext("2d");
-
-    if (!gridCtx) {
-      return;
-    }
-
-    gridCtx.clearRect(0, 0, this.grid.width, this.grid.height);
-    this.drawGridLines(gridCtx);
+    this.drawGridLines(this.getGridContext());
   }
 
   getColumns(): number {
@@ -97,11 +144,13 @@ export class Renderer {
   }
 
   clear(): void {
-    this.ctx.clearRect(0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.applyTransform();
   }
 
   drawGrid(): void {
-    this.ctx.drawImage(this.grid, 0, 0);
+    this.ctx.drawImage(this.grid, 0, 0, this.width, this.height);
   }
 
   drawCell(point: Point, color: string, padding: number = 1): void {
@@ -139,6 +188,6 @@ export class Renderer {
     this.ctx.font = `${fontSize}px sans-serif`;
     this.ctx.fillStyle = color;
     this.ctx.textAlign = "center";
-    this.ctx.fillText(text, this.ctx.canvas.width / 2, this.ctx.canvas.height / 2 + offsetY);
+    this.ctx.fillText(text, this.width / 2, this.height / 2 + offsetY);
   }
 }
