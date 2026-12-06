@@ -5,22 +5,32 @@
   --base-font-size: 1rem;
   --base-font-family: "Inter", sans-serif;
 
-  --body-bg: #fff;
-  --body-color: #6c7a89;
+  --body-bg: #fdfbf6;
+  --body-color: #263238;
+  --border-color: #c7d1c2;
 
-  --game-grid: #ccc;
-  --game-food: #e63946;
-  --game-snake-head: #1b4332;
-  --game-snake-tail: #95d5b2;
-  --game-text: #1b4332;
-  --game-danger: #e63946;
-  --game-success: #2d6a4f;
+  --text-muted: #697565;
+
+  --btn-bg-color: #2e7d32;
+  --btn-border-color: #2e7d32;
+  --btn-color: #fdfbf6;
+
+  --game-grid: #f1f3ea;
+  --game-food: #d52d50;
+  --game-snake-head: #285943;
+  --game-snake-tail: #7fa083;
+  --game-text: #263238;
+  --game-danger: #c62828;
+  --game-success: #2e7d32;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --body-bg: #101614;
     --body-color: #c9d6d0;
+    --border-color: #c9d6d0;
+
+    --text-muted: #a5b4ae;
 
     --game-grid: #2a3630;
     --game-food: #ff6b6b;
