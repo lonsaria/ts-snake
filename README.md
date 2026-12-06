@@ -9,51 +9,57 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 - Current score and best score update as food is collected; the best score lasts until the page is reloaded.
 - Pause, restart, win and game-over states.
 - Snake body rendered as a head-to-tail color ramp.
+- Intro screen starts the game and displays the controls and rules.
+- Theme switcher persists the selected light or dark mode in `localStorage`.
 - Colors are read from CSS custom properties, so the canvas follows the site theme.
-- Light and dark palettes chosen with `prefers-color-scheme`, applied at runtime.
+- Light and dark palettes follow `prefers-color-scheme` until a theme is selected explicitly.
 - The canvas scales down to fit narrow screens and stays crisp on HiDPI displays.
 
 ## Project Structure
 
 ```
 ├── public/
-│   └── favicon.svg              # Snake-themed SVG favicon
+│   └── favicon.svg               # Snake-themed SVG favicon
 ├── src/
 │   ├── assets/
 │   │   └── styles/
-│   │       ├── _reboot.scss     # Reset and base typography
-│   │       ├── _root.scss       # Design tokens, including --game-* colors
-│   │       ├── _site.scss       # Page layout
+│   │       ├── _reboot.scss      # Reset and base typography
+│   │       ├── _root.scss        # Design tokens, including --game-* colors
+│   │       ├── _site.scss        # Page layout
+│   │       ├── _intro.scss       # Intro screen and start controls
 │   │       ├── _score-board.scss # Score board styles
-│   │       ├── _game.scss       # Canvas styles
-│   │       └── styles.scss      # Entry that imports the partials
+│   │       ├── _game.scss        # Canvas styles
+│   │       └── styles.scss       # Entry that imports the partials
 │   ├── game/
-│   │   ├── game.ts              # Game loop and state machine
-│   │   ├── game.test.ts         # Score behavior tests
-│   │   ├── input.ts             # Keyboard input mapped to game intents
-│   │   ├── snake.ts             # Snake body, movement and collisions
-│   │   ├── food.ts              # Food placement and full-board detection
-│   │   ├── renderer.ts          # Canvas drawing and cached grid
-│   │   ├── theme.ts             # Reads --game-* tokens into a Palette
-│   │   ├── color.ts             # Hex parsing and color ramp generation
-│   │   └── *.test.ts            # Unit tests for the game modules
-│   ├── main.ts                  # Application entry point
-│   └── types.ts                 # Shared types (Point, Direction, Palette, InputIntent)
-├── index.html                   # HTML shell (canvas: 400x400)
-├── vite.config.ts               # Vite configuration
-├── tsconfig.json                # TypeScript compiler options
-├── package.json                 # Dependencies and scripts
-├── oxlintrc.json                # Linter rules
-└── .oxfmtrc.json                # Formatter rules
+│   │   ├── game.ts               # Game loop and state machine
+│   │   ├── game.test.ts          # Score behavior tests
+│   │   ├── input.ts              # Keyboard input mapped to game intents
+│   │   ├── snake.ts              # Snake body, movement and collisions
+│   │   ├── food.ts               # Food placement and full-board detection
+│   │   ├── renderer.ts           # Canvas drawing and cached grid
+│   │   ├── color.ts              # Hex parsing and color ramp generation
+│   │   └── *.test.ts             # Unit tests for the game modules
+│   ├── ui/
+│   │   ├── dom.ts                # Required DOM element lookup
+│   │   └── theme.ts              # Palette, system theme and theme toggle
+│   ├── main.ts                   # Application entry point
+│   └── types.ts                  # Shared types (Point, Direction, Palette, InputIntent)
+├── index.html                    # HTML shell, intro, theme controls and canvas
+├── vite.config.ts                # Vite configuration
+├── tsconfig.json                 # TypeScript compiler options
+├── package.json                  # Dependencies and scripts
+├── oxlintrc.json                 # Linter rules
+└── .oxfmtrc.json                 # Formatter rules
 ```
 
 ### Directory Descriptions
 
 - **`public/`** — Static assets served as-is.
 - **`src/game/`** — Game logic and rendering. `Game` owns the loop, state machine and in-memory score/best score, delegates movement to `Snake`, placements to `Food`, drawing to `Renderer`, and keyboard handling to `InputController`.
-- **`src/game/theme.ts`** — Typed adapter between CSS and canvas. Canvas cannot resolve `var(--token)`, so the palette is read once with `getComputedStyle` and passed to the renderer.
-- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the tokens, including the game palette: `--game-grid`, `--game-food`, `--game-snake-head`, `--game-snake-tail`, `--game-text`, `--game-danger`, `--game-success`. The dark variants live in a `prefers-color-scheme: dark` block.
-- **`src/main.ts`** — Validates the game elements, starts the game, updates the score board and re-applies the palette when `prefers-color-scheme` changes.
+- **`src/ui/theme.ts`** — Typed adapter between CSS and canvas. Canvas cannot resolve `var(--token)`, so the palette is read with `getComputedStyle` and passed to the renderer. It also manages the system/manual theme preference and the toggle icons.
+- **`src/ui/dom.ts`** — Provides strict DOM lookups that fail with a descriptive error when a required element is missing.
+- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the design tokens and game palette; `_intro.scss`, `_site.scss`, `_score-board.scss` and `_game.scss` style the UI components.
+- **`src/main.ts`** — Validates the required elements, switches from the intro to the playground, starts the game and updates the score board.
 
 ## Controls
 
