@@ -6,8 +6,8 @@ import { InputController } from "./input";
 import type { Direction, InputIntent, Palette } from "../types";
 
 const INITIAL_TICK_INTERVAL = 150;
-const MIN_TICK_INTERVAL = 50;
-const TICK_INTERVAL_STEP = 5;
+const MIN_TICK_INTERVAL = 80;
+const INITIAL_SNAKE_LENGTH = 3;
 
 const MAX_FRAME_DELTA = 250;
 const MAX_STEPS_PER_FRAME = 5;
@@ -65,7 +65,7 @@ export class Game {
 
   private createSnake(): Snake {
     const center = this.renderer.getCenter();
-    return new Snake({ x: center.x, y: center.y }, 3, "RIGHT");
+    return new Snake({ x: center.x, y: center.y }, INITIAL_SNAKE_LENGTH, "RIGHT");
   }
 
   private createFood(): Food {
@@ -251,8 +251,11 @@ export class Game {
     }
 
     if (hasEaten) {
-      this.tickInterval = Math.max(MIN_TICK_INTERVAL, this.tickInterval - TICK_INTERVAL_STEP);
       this.currentScore++;
+      const maxScore = Math.max(1, this.columns * this.rows - INITIAL_SNAKE_LENGTH);
+      const progress = Math.min(this.currentScore / maxScore, 1);
+      this.tickInterval =
+        INITIAL_TICK_INTERVAL - (INITIAL_TICK_INTERVAL - MIN_TICK_INTERVAL) * progress;
       this.bestScoreValue = Math.max(this.bestScoreValue, this.currentScore);
       this.notifyScoreChange();
 
