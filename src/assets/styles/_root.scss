@@ -13,7 +13,7 @@
   --body-color: var(--color-black);
   --border-color: #c7d1c2;
 
-  --text-muted: #697565;
+  --text-muted: #6c757d;
 
   --btn-bg-color: var(--color-accent);
   --btn-border-color: var(--color-accent);
@@ -29,7 +29,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --color-white: #c9d6d0;
     --color-black: #101614;
     --color-accent: #2e7d32;
@@ -52,4 +52,52 @@
     --game-danger: #ff7b72;
     --game-success: #74c69d;
   }
+}
+
+:root[data-theme="light"] {
+  --color-white: #fdfbf6;
+  --color-black: #263238;
+  --color-accent: #2e7d32;
+
+  --body-bg: var(--color-white);
+  --body-color: var(--color-black);
+  --border-color: #c7d1c2;
+
+  --text-muted: #6c757d;
+
+  --btn-bg-color: var(--color-accent);
+  --btn-border-color: var(--color-accent);
+  --btn-color: var(--color-white);
+
+  --game-grid: #f1f3ea;
+  --game-food: #d52d50;
+  --game-snake-head: #285943;
+  --game-snake-tail: #7fa083;
+  --game-text: var(--color-black);
+  --game-danger: #c62828;
+  --game-success: var(--color-accent);
+}
+
+:root[data-theme="dark"] {
+  --color-white: #c9d6d0;
+  --color-black: #101614;
+  --color-accent: #2e7d32;
+
+  --body-bg: var(--color-black);
+  --body-color: var(--color-white);
+  --border-color: #52615a;
+
+  --text-muted: #a5b4ae;
+
+  --btn-bg-color: var(--color-accent);
+  --btn-border-color: var(--color-accent);
+  --btn-color: var(--color-white);
+
+  --game-grid: #2a3630;
+  --game-food: #ff6b6b;
+  --game-snake-head: #95d5b2;
+  --game-snake-tail: #5d9c76;
+  --game-text: var(--color-white);
+  --game-danger: #ff7b72;
+  --game-success: #74c69d;
 }

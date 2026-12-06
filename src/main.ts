@@ -8,6 +8,9 @@ const startButton = document.querySelector<HTMLButtonElement>("#start");
 const intro = document.querySelector<HTMLElement>("#intro");
 const playground = document.querySelector<HTMLElement>("#playground");
 const scoreBoard = document.querySelector<HTMLElement>("#score");
+const themeToggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
+const sunIcon = document.querySelector<SVGElement>("#sun");
+const moonIcon = document.querySelector<SVGElement>("#moon");
 
 if (!canvas) {
   throw new Error('Canvas element "#game" not found');
@@ -28,6 +31,22 @@ if (!playground) {
 if (!scoreBoard) {
   throw new Error('Score board element "#score" not found');
 }
+
+if (!themeToggle) {
+  throw new Error('Theme toggle button "#theme-toggle" not found');
+}
+
+if (!sunIcon) {
+  throw new Error('Sun icon "#sun" not found');
+}
+
+if (!moonIcon) {
+  throw new Error('Moon icon "#moon" not found');
+}
+
+const themeToggleButton = themeToggle;
+const sunIconElement = sunIcon;
+const moonIconElement = moonIcon;
 
 const scoreValue = scoreBoard.querySelector<HTMLElement>("#current-score");
 const bestScoreValue = scoreBoard.querySelector<HTMLElement>("#best-score");
@@ -54,7 +73,38 @@ startButton.addEventListener("click", () => {
 
 // Listen for changes in the user's color scheme preference
 const themeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+type Theme = "light" | "dark";
+
+const savedTheme = localStorage.getItem("theme");
+let theme: Theme = savedTheme === "light" || savedTheme === "dark"
+  ? savedTheme
+  : themeQuery.matches ? "dark" : "light";
+
+function applyTheme(nextTheme: Theme, persist = false): void {
+  theme = nextTheme;
+  document.documentElement.dataset.theme = theme;
+
+  const isDark = theme === "dark";
+  themeToggleButton.setAttribute("aria-checked", String(isDark));
+  themeToggleButton.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  sunIconElement.toggleAttribute("hidden", isDark);
+  moonIconElement.toggleAttribute("hidden", !isDark);
+
+  if (persist) {
+    localStorage.setItem("theme", theme);
+  }
+
+  game.applyPalette(readPalette());
+}
+
+applyTheme(theme);
+
+themeToggleButton.addEventListener("click", () => {
+  applyTheme(theme === "dark" ? "light" : "dark", true);
+});
 
 themeQuery.addEventListener("change", () => {
-  game.applyPalette(readPalette());
+  if (!localStorage.getItem("theme")) {
+    applyTheme(themeQuery.matches ? "dark" : "light");
+  }
 });
