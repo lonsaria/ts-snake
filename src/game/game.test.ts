@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Game } from "./game";
+import { Renderer } from "./renderer";
 
 vi.mock("./renderer", () => ({
   Renderer: class {
@@ -19,6 +20,7 @@ vi.mock("./renderer", () => ({
     setPalette(): void {}
     clear(): void {}
     drawGrid(): void {}
+    drawDimmer(): void {}
     drawCircle(): void {}
     drawSnake(): void {}
     drawText(): void {}
@@ -84,6 +86,46 @@ describe("Game score", () => {
     expect(game.score).toBe(0);
     expect(game.bestScore).toBe(1);
     expect(scoreChanges.at(-1)).toEqual([0, 1]);
+
+    game.destroy();
+  });
+});
+
+describe("Game overlays", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("dims the board before drawing the pause text", () => {
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+
+    const drawDimmer = vi.spyOn(Renderer.prototype, "drawDimmer");
+    const drawText = vi.spyOn(Renderer.prototype, "drawText");
+    const game = new Game(
+      {} as HTMLCanvasElement,
+      20,
+      {
+        grid: "",
+        food: "",
+        snakeHead: "",
+        snakeTail: "",
+        text: "white",
+        danger: "",
+        success: "",
+      },
+      () => {}
+    );
+
+    game.start();
+    game.togglePause();
+
+    expect(drawDimmer).toHaveBeenCalledOnce();
+    expect(drawDimmer.mock.invocationCallOrder[0]).toBeLessThan(
+      drawText.mock.invocationCallOrder[0]!
+    );
+    expect(drawText).toHaveBeenCalledWith("PAUSED", "white", 40);
 
     game.destroy();
   });

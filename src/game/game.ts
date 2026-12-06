@@ -113,11 +113,13 @@ export class Game {
     this.render();
 
     if (this.state === "paused") {
+      this.renderer.drawDimmer();
       this.renderer.drawText("PAUSED", this.palette.text, 40);
       return;
     }
 
     if (this.state === "over" || this.state === "won") {
+      this.renderer.drawDimmer();
       this.drawEndOverlay(this.state);
     }
   }
@@ -188,7 +190,8 @@ export class Game {
     this.state = "paused";
     this.stop();
     this.directionQueue = [];
-    this.renderer.drawText("PAUSED", this.palette.text, 40);
+    this.redraw();
+    this.dirty = false;
   }
 
   private queueDirection(direction: Direction): void {

@@ -152,6 +152,11 @@ export class Renderer {
     this.ctx.drawImage(this.grid, 0, 0, this.width, this.height);
   }
 
+  drawDimmer(): void {
+    this.ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    this.ctx.fillRect(0, 0, this.width, this.height);
+  }
+
   drawCell(point: Point, color: string, padding: number = 1): void {
     const pixelX = point.x * this.cellSize + padding;
     const pixelY = point.y * this.cellSize + padding;
