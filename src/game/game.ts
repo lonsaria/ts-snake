@@ -15,12 +15,14 @@ const MAX_STEPS_PER_FRAME = 5;
 const MAX_DIRECTION_QUEUE = 2;
 
 type GameState = "idle" | "playing" | "paused" | "over" | "won";
+type ScoreChangeHandler = (score: number, bestScore: number) => void;
 
 export class Game {
   private renderer: Renderer;
   private snake: Snake;
   private food: Food;
   private palette: Palette;
+  private readonly onScoreChange: ScoreChangeHandler;
 
   private readonly input: InputController;
   private frameId: number | null;
@@ -35,8 +37,17 @@ export class Game {
   private readonly columns: number;
   private readonly rows: number;
 
-  constructor(canvas: HTMLCanvasElement, cellSize: number, palette: Palette) {
+  private currentScore = 0;
+  private bestScoreValue = 0;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    cellSize: number,
+    palette: Palette,
+    onScoreChange: ScoreChangeHandler
+  ) {
     this.palette = palette;
+    this.onScoreChange = onScoreChange;
     this.renderer = new Renderer(canvas, cellSize, palette);
 
     this.columns = this.renderer.getColumns();
@@ -49,6 +60,7 @@ export class Game {
     this.tickInterval = INITIAL_TICK_INTERVAL;
 
     this.input = new InputController(this.handleIntent);
+    this.notifyScoreChange();
   }
 
   private createSnake(): Snake {
@@ -154,6 +166,8 @@ export class Game {
 
     this.directionQueue = [];
     this.tickInterval = INITIAL_TICK_INTERVAL;
+    this.currentScore = 0;
+    this.notifyScoreChange();
 
     this.snake = this.createSnake();
     this.food = this.createFood();
@@ -235,6 +249,9 @@ export class Game {
 
     if (hasEaten) {
       this.tickInterval = Math.max(MIN_TICK_INTERVAL, this.tickInterval - TICK_INTERVAL_STEP);
+      this.currentScore++;
+      this.bestScoreValue = Math.max(this.bestScoreValue, this.currentScore);
+      this.notifyScoreChange();
 
       const respawned = this.food.respawn(this.columns, this.rows, this.snake.getBody());
 
@@ -242,6 +259,18 @@ export class Game {
         this.endGame("won");
       }
     }
+  }
+
+  get score(): number {
+    return this.currentScore;
+  }
+
+  get bestScore(): number {
+    return this.bestScoreValue;
+  }
+
+  private notifyScoreChange(): void {
+    this.onScoreChange(this.currentScore, this.bestScoreValue);
   }
 
   private endGame(result: "over" | "won"): void {
