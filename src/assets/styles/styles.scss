@@ -2,7 +2,7 @@
 @use "reboot" as *;
 
 // components
-@use "site" as *;
-@use "intro" as *;
-@use "score-board" as *;
-@use "game" as *;
+@use "components/site" as *;
+@use "components/intro" as *;
+@use "components/score" as *;
+@use "components/playground" as *;

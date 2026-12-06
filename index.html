@@ -57,7 +57,9 @@
             A classic game built with TypeScript and the Canvas 2D API.
           </h2>
         </header>
+
         <button id="start" class="intro__control" type="button">Start</button>
+
         <footer class="intro__footer">
           <p class="intro__description">
             Collect food to grow and increase your speed. Avoid running into yourself. The snake
@@ -70,15 +72,18 @@
           </ul>
         </footer>
       </section>
+
       <section id="playground" class="site-app__playground" hidden>
-        <header id="score" class="score-board">
-          <div id="current-score" class="score-board__value">Score: 0</div>
-          <div id="best-score" class="score-board__value">Best: 0</div>
+        <header id="score" class="score">
+          <div id="current-score" class="score__value">Score: 0</div>
+          <div id="best-score" class="score__value">Best: 0</div>
         </header>
-        <canvas id="game" class="game" width="400" height="400"></canvas>
+        <canvas id="game" class="playground__game" width="400" height="400"></canvas>
       </section>
+
     </main>
   </div>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 

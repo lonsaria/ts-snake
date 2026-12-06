@@ -1,6 +1,6 @@
 # Snake Game
 
-A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
+A classic Snake game built with TypeScript, Vite and the Canvas 2D API.
 
 ## Features
 
@@ -25,10 +25,11 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 │   │   └── styles/
 │   │       ├── _reboot.scss      # Reset and base typography
 │   │       ├── _root.scss        # Design tokens, including --game-* colors
-│   │       ├── _site.scss        # Page layout
-│   │       ├── _intro.scss       # Intro screen and start controls
-│   │       ├── _score-board.scss # Score board styles
-│   │       ├── _game.scss        # Canvas styles
+│   │       ├── components/
+│   │       │   ├── _intro.scss       # Intro screen and start controls
+│   │       │   ├── _playground.scss  # Canvas styles
+│   │       │   ├── _score.scss       # Score board styles
+│   │       │   └── _site.scss        # Page layout
 │   │       └── styles.scss       # Entry that imports the partials
 │   ├── game/
 │   │   ├── game.ts               # Game loop and state machine
@@ -58,7 +59,7 @@ A classic Snake game built with **TypeScript**, **Vite** and the Canvas 2D API.
 - **`src/game/`** — Game logic and rendering. `Game` owns the loop, state machine and in-memory score/best score, delegates movement to `Snake`, placements to `Food`, drawing to `Renderer`, and keyboard handling to `InputController`.
 - **`src/ui/theme.ts`** — Typed adapter between CSS and canvas. Canvas cannot resolve `var(--token)`, so the palette is read with `getComputedStyle` and passed to the renderer. It also manages the system/manual theme preference and the toggle icons.
 - **`src/ui/dom.ts`** — Provides strict DOM lookups that fail with a descriptive error when a required element is missing.
-- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the design tokens and game palette; `_intro.scss`, `_site.scss`, `_score-board.scss` and `_game.scss` style the UI components.
+- **`src/assets/styles/`** — Modular SCSS. `_root.scss` holds the design tokens and game palette; `components/` contains `_intro.scss`, `_playground.scss`, `_score.scss` and `_site.scss` for UI components.
 - **`src/main.ts`** — Validates the required elements, switches from the intro to the playground, starts the game and updates the score board.
 
 ## Controls

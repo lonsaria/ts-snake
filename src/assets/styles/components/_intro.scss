@@ -9,10 +9,6 @@
     display: none;
   }
 
-  * {
-    margin: 0;
-  }
-
   &__title {
     font-size: 3.75rem;
     text-transform: uppercase;
@@ -26,10 +22,6 @@
   &__footer {
     font-size: 0.875rem;
     color: var(--text-muted);
-  }
-
-  &__description {
-    margin-bottom: 1rem;
   }
 
   &__list {
