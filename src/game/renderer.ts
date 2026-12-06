@@ -189,7 +189,7 @@ export class Renderer {
   }
 
   drawText(text: string, color: string, fontSize: number = 30, offsetY: number = 0): void {
-    this.ctx.font = `${fontSize}px sans-serif`;
+    this.ctx.font = `${fontSize}px "Courier New", monospace`;
     this.ctx.fillStyle = color;
     this.ctx.textAlign = "center";
     this.ctx.fillText(text, this.width / 2, this.height / 2 + offsetY);
